@@ -29,7 +29,7 @@ import { LogisticPickupPoint } from '../logistics/types'
 import logisticPickupResolvers from '../logistics/fieldResolvers'
 import { isSellerFlaggedForChangingOnSimulationBasedOnRegion } from '../../utils/flags/flagRegionalization'
 
-const MAX_ITEMS_WITH_SIMULATION = 100
+const MAX_ITEMS_WITH_SIMULATION = 50
 
 const ALL_SET_COOKIES = [CHECKOUT_COOKIE, ASPXAUTH_COOKIE, OWNERSHIP_COOKIE]
 
