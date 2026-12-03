@@ -27,9 +27,13 @@ import {
 } from '../../utils/simulation'
 import { LogisticPickupPoint } from '../logistics/types'
 import logisticPickupResolvers from '../logistics/fieldResolvers'
+import {
+  FLAG_MAX_ITEMS_WITH_SIMULATION,
+  getPositiveIntFlag,
+} from '../../utils/flags/dkFlags'
 import { isSellerFlaggedForChangingOnSimulationBasedOnRegion } from '../../utils/flags/flagRegionalization'
 
-const MAX_ITEMS_WITH_SIMULATION = 100
+const DEFAULT_MAX_ITEMS_WITH_SIMULATION = 100
 
 const ALL_SET_COOKIES = [CHECKOUT_COOKIE, ASPXAUTH_COOKIE, OWNERSHIP_COOKIE]
 
@@ -399,9 +403,15 @@ export const queries: Record<string, Resolver> = {
       vtex: { segment, logger },
     } = ctx
 
-    if (items?.length > MAX_ITEMS_WITH_SIMULATION) {
+    const maxItems = await getPositiveIntFlag(
+      FLAG_MAX_ITEMS_WITH_SIMULATION,
+      ctx.vtex.account,
+      DEFAULT_MAX_ITEMS_WITH_SIMULATION
+    )
+
+    if (items?.length > maxItems) {
       throw new UserInputError(
-        `itemsWithSimulation accepts at most ${MAX_ITEMS_WITH_SIMULATION} items per query, received ${items.length}`
+        `itemsWithSimulation accepts at most ${maxItems} items per query, received ${items.length}`
       )
     }
 
