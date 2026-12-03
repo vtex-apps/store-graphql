@@ -29,6 +29,8 @@ import { LogisticPickupPoint } from '../logistics/types'
 import logisticPickupResolvers from '../logistics/fieldResolvers'
 import { isSellerFlaggedForChangingOnSimulationBasedOnRegion } from '../../utils/flags/flagRegionalization'
 
+const MAX_ITEMS_WITH_SIMULATION = 20
+
 const ALL_SET_COOKIES = [CHECKOUT_COOKIE, ASPXAUTH_COOKIE, OWNERSHIP_COOKIE]
 
 const filterAllowedCookies = (setCookies: string[], allowList: string[]) => {
@@ -396,6 +398,12 @@ export const queries: Record<string, Resolver> = {
       clients: { pvtCheckout },
       vtex: { segment, logger },
     } = ctx
+
+    if (items?.length > MAX_ITEMS_WITH_SIMULATION) {
+      throw new UserInputError(
+        `itemsWithSimulation accepts at most ${MAX_ITEMS_WITH_SIMULATION} items per query, received ${items.length}`
+      )
+    }
 
     const changeSeller = isSellerFlaggedForChangingOnSimulationBasedOnRegion(
       ctx.vtex.account

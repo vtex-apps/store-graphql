@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- `itemsWithSimulation` rejects queries with more than 20 items with a `UserInputError`.
+
 ## [2.179.0] - 2026-11-24
 
 ### Changed
