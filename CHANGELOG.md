@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- `itemsWithSimulation` rejects queries with more than 100 items with a `UserInputError`.
+- `itemsWithSimulation` rejects queries with more than 100 items with a `UserInputError`. The limit comes from the DK Flags number flag `store-graphql-max-items-with-simulation` (per account), defaulting to 100 while flags are not configured or unreachable.
+
+### Added
+
+- DK Flags (FeatureHub via OpenFeature) client, with the provider vendored under `node/vendor` and an `outbound-access` policy for `flags.vtex.com`.
 
 ## [2.179.0] - 2026-11-24
 

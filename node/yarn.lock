@@ -1385,6 +1385,16 @@
   resolved "https://registry.yarnpkg.com/@js-sdsl/ordered-map/-/ordered-map-4.4.2.tgz#9299f82874bab9e4c7f9c48d865becbfe8d6907c"
   integrity sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==
 
+"@openfeature/core@^1.5.0":
+  version "1.12.0"
+  resolved "https://registry.yarnpkg.com/@openfeature/core/-/core-1.12.0.tgz#c9c2be428f9ceb1e8aff4e33709efe6005ea99b3"
+  integrity sha512-7PCPzyd1OC19begz30+CRknFB0ChtyaZUhk7YWrk+Bov1fpVw0HYkTXtoxxsvPfDZB9P9WsT7uixN+Z8f9+bcA==
+
+"@openfeature/server-sdk@^1.16.2":
+  version "1.23.0"
+  resolved "https://registry.yarnpkg.com/@openfeature/server-sdk/-/server-sdk-1.23.0.tgz#c35db8660129848d0e6bab0fd22409deb8ecd662"
+  integrity sha512-JWeLvltJIV0AFgOfbw7hK9b9Rw/5wWq+RMhCIU9sJtAqarxr8hSPglG+JAGGhYdElAz3Qwe9W3ApWyPNkQEyqg==
+
 "@opentelemetry/api-logs@0.57.2":
   version "0.57.2"
   resolved "https://registry.yarnpkg.com/@opentelemetry/api-logs/-/api-logs-0.57.2.tgz#d4001b9aa3580367b40fe889f3540014f766cc87"
@@ -2402,6 +2412,15 @@
   integrity sha512-HhBworWQfSs6PU3yroloc7H2/pWboDIzgdiJ6SYc3mJVRU5/bXtwM9HGPkAGZvAb/0cMwFC963SYYKvOfeSjbA==
   dependencies:
     is-stream "^2.0.0"
+
+"@vtex/openfeature-featurehub-server@file:vendor/vtex-openfeature-featurehub-server-2.0.0.tgz":
+  version "2.0.0"
+  resolved "file:vendor/vtex-openfeature-featurehub-server-2.0.0.tgz#5af43d57961a7a0f044f2e55540c94063ec8e776"
+  dependencies:
+    "@openfeature/core" "^1.5.0"
+    "@openfeature/server-sdk" "^1.16.2"
+    featurehub-javascript-node-sdk "^2.0.2"
+    zod "^4.1.5"
 
 "@vtex/test-tools@2.1.1":
   version "2.1.1"
@@ -3883,6 +3902,18 @@ esutils@^2.0.2:
   resolved "https://registry.yarnpkg.com/esutils/-/esutils-2.0.3.tgz#74d2eb4de0b8da1293711910d50775b9b710ef64"
   integrity sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==
 
+eventsource-parser@^3.0.1:
+  version "3.1.1"
+  resolved "https://registry.yarnpkg.com/eventsource-parser/-/eventsource-parser-3.1.1.tgz#b96cbb7dace4f3774f58a9e3b1ae9a4a524872e2"
+  integrity sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==
+
+eventsource@^4.0.0:
+  version "4.1.1"
+  resolved "https://registry.yarnpkg.com/eventsource/-/eventsource-4.1.1.tgz#89ad4c69cdd26e19ebb8fb1d79608fccac4bf67b"
+  integrity sha512-D6bTRWh6KahHTK/m4WnjPQyEinNPf9eFLEZSEoj7d6fTibspnAVYfzHvirL7u/aoX5d9YYfIkBVAhmigUELk9w==
+  dependencies:
+    eventsource-parser "^3.0.1"
+
 exec-sh@^0.3.2:
   version "0.3.2"
   resolved "https://registry.yarnpkg.com/exec-sh/-/exec-sh-0.3.2.tgz#6738de2eb7c8e671d0366aea0b0db8c6f7d7391b"
@@ -3976,6 +4007,23 @@ fb-watchman@^2.0.0:
   integrity sha1-VOmr99+i8mzZsWNsWIwa/AXeXVg=
   dependencies:
     bser "^2.0.0"
+
+featurehub-javascript-core-sdk@^2.1.0:
+  version "2.1.1"
+  resolved "https://registry.yarnpkg.com/featurehub-javascript-core-sdk/-/featurehub-javascript-core-sdk-2.1.1.tgz#c2ad82c34172a2172a3e38a3b92bcc7fa457439b"
+  integrity sha512-xwQItzYOqdNNyBOVPqSMsX5fH9IAwwWstf7rH/CWG2ObPU8SjcguqpAlN6T3G6zf7pbyH4gwwxw39X8pRA2cvA==
+  dependencies:
+    murmurhash "^2.0.1"
+    netmask "^2.0.2"
+    semver-compare "^1.0.0"
+
+featurehub-javascript-node-sdk@^2.0.2:
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/featurehub-javascript-node-sdk/-/featurehub-javascript-node-sdk-2.1.0.tgz#b3a32870764531a876d0a8d11b1264d6402e927f"
+  integrity sha512-jv8ksrq3dmBOauoQmrTCCXLjFWY3mQeIFlNue7ERuPSjhqBOEqGQw4hHqcqj173O33DWEvtaZaM3uFbU9MQp4Q==
+  dependencies:
+    eventsource "^4.0.0"
+    featurehub-javascript-core-sdk "^2.1.0"
 
 file-uri-to-path@1.0.0:
   version "1.0.0"
@@ -5916,6 +5964,11 @@ ms@^2.1.3:
   resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz#574c8138ce1d2b5861f0b44579dbadd60c6615b2"
   integrity sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==
 
+murmurhash@^2.0.1:
+  version "2.0.1"
+  resolved "https://registry.yarnpkg.com/murmurhash/-/murmurhash-2.0.1.tgz#4097720e08cf978872194ad84ea5be2dec9b610f"
+  integrity sha512-5vQEh3y+DG/lMPM0mCGPDnyV8chYg/g7rl6v3Gd8WMF9S429ox3Xk8qrk174kWhG767KQMqqxLD1WnGd77hiew==
+
 nan@^2.12.1:
   version "2.26.2"
   resolved "https://registry.yarnpkg.com/nan/-/nan-2.26.2.tgz#2e5e25764224c737b9897790b57c3294d4dcee9c"
@@ -5947,6 +6000,11 @@ negotiator@0.6.3:
   version "0.6.3"
   resolved "https://registry.yarnpkg.com/negotiator/-/negotiator-0.6.3.tgz#58e323a72fedc0d6f9cd4d31fe49f51479590ccd"
   integrity sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==
+
+netmask@^2.0.2:
+  version "2.1.2"
+  resolved "https://registry.yarnpkg.com/netmask/-/netmask-2.1.2.tgz#9add90fa594a8ac199a21a28ed812bdc5c1abe6c"
+  integrity sha512-In/qjEgPWP3EEKRBrATKSHRCcempKN/gUl97rrB1mTreVQfvPGthTJVwNXwbQHtIzzLf1bYyh8M50xpeYk0r6Q==
 
 nice-try@^1.0.4:
   version "1.0.5"
@@ -6828,6 +6886,11 @@ scheduler@^0.19.1:
   dependencies:
     loose-envify "^1.1.0"
     object-assign "^4.1.1"
+
+semver-compare@^1.0.0:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/semver-compare/-/semver-compare-1.0.0.tgz#0dee216a1c941ab37e9efb1788f6afc5ff5537fc"
+  integrity sha512-YM3/ITh2MJ5MtzaM429anh+x2jiLVjqILF4m4oyQB18W7Ggea7BfqdH/wGMK7dDiMghv/6WG7znWMwUDzJiXow==
 
 "semver@2 || 3 || 4 || 5", semver@^5.4.1, semver@^5.5.0, semver@^5.5.1:
   version "5.7.1"
@@ -8010,3 +8073,8 @@ zip-stream@^2.1.2:
     archiver-utils "^2.1.0"
     compress-commons "^2.1.1"
     readable-stream "^3.4.0"
+
+zod@^4.1.5:
+  version "4.6.7"
+  resolved "https://registry.yarnpkg.com/zod/-/zod-4.6.7.tgz#e806cf64a7f4e37635ce9f2f52c04c3766f75e5b"
+  integrity sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==
