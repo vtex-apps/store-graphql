@@ -1,4 +1,4 @@
-import { ForbiddenError, UserInputError } from '@vtex/api'
+import { UserInputError } from '@vtex/api'
 import { compose, reject, path } from 'ramda'
 
 import { headers, withAuthToken } from '../headers'
@@ -34,6 +34,10 @@ const MAX_ITEMS_WITH_SIMULATION = 20
 // Route the storefront never uses for itemsWithSimulation (it goes through
 // /_v/segment/graphql/v1, store apps through /_v/private/graphql/v1).
 const PUBLIC_GRAPHQL_ROUTE = '/_v/public/graphql/'
+
+// Same generic message for every rejection, so the response does not tell
+// the caller which rule it hit.
+const REJECTED_MESSAGE = 'Invalid request'
 
 const ALL_SET_COOKIES = [CHECKOUT_COOKIE, ASPXAUTH_COOKIE, OWNERSHIP_COOKIE]
 
@@ -409,15 +413,11 @@ export const queries: Record<string, Resolver> = {
       typeof forwardedPath === 'string' &&
       forwardedPath.startsWith(PUBLIC_GRAPHQL_ROUTE)
     ) {
-      throw new ForbiddenError(
-        'itemsWithSimulation is not available on the public GraphQL route'
-      )
+      throw new UserInputError(REJECTED_MESSAGE)
     }
 
     if (items?.length > MAX_ITEMS_WITH_SIMULATION) {
-      throw new UserInputError(
-        `itemsWithSimulation accepts at most ${MAX_ITEMS_WITH_SIMULATION} items per query, received ${items.length}`
-      )
+      throw new UserInputError(REJECTED_MESSAGE)
     }
 
     const changeSeller = isSellerFlaggedForChangingOnSimulationBasedOnRegion(

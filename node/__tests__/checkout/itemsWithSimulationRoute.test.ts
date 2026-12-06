@@ -14,12 +14,27 @@ const buildCtx = (forwardedPath?: string) =>
 const items = [{ itemId: '1', sellers: [{ sellerId: '1' }] }]
 
 describe('itemsWithSimulation route', () => {
+  it('rejects more than 20 items with the same generic message', async () => {
+    const many = Array.from({ length: 21 }, (_, i) => ({
+      itemId: String(i),
+      sellers: [{ sellerId: '1' }],
+    }))
+
+    await expect(
+      queries.itemsWithSimulation(
+        {},
+        { items: many } as any,
+        buildCtx('/_v/segment/graphql/v1')
+      )
+    ).rejects.toThrow(/^Invalid request$/)
+  })
+
   it('rejects the public GraphQL route without calling Checkout', async () => {
     const ctx = buildCtx('/_v/public/graphql/v1')
 
     await expect(
       queries.itemsWithSimulation({}, { items } as any, ctx)
-    ).rejects.toThrow('not available on the public GraphQL route')
+    ).rejects.toThrow('Invalid request')
     expect(ctx.clients.pvtCheckout.simulation).not.toHaveBeenCalled()
   })
 
@@ -30,7 +45,7 @@ describe('itemsWithSimulation route', () => {
         { items } as any,
         buildCtx('/_v/public/graphql/v1?workspace=master')
       )
-    ).rejects.toThrow('not available on the public GraphQL route')
+    ).rejects.toThrow('Invalid request')
   })
 
   it.each([
