@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Changed
 
 - `itemsWithSimulation` rejects queries with more than 20 items with a `UserInputError`.
+- `itemsWithSimulation` rejects requests that arrive through the public GraphQL route (`/_v/public/graphql/v1`) with a `ForbiddenError`. Other queries and mutations on that route are not affected.
 
 ## [2.179.0] - 2026-11-24
 

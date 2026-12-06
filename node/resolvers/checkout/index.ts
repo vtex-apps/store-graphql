@@ -1,4 +1,4 @@
-import { UserInputError } from '@vtex/api'
+import { ForbiddenError, UserInputError } from '@vtex/api'
 import { compose, reject, path } from 'ramda'
 
 import { headers, withAuthToken } from '../headers'
@@ -30,6 +30,10 @@ import logisticPickupResolvers from '../logistics/fieldResolvers'
 import { isSellerFlaggedForChangingOnSimulationBasedOnRegion } from '../../utils/flags/flagRegionalization'
 
 const MAX_ITEMS_WITH_SIMULATION = 20
+
+// Route the storefront never uses for itemsWithSimulation (it goes through
+// /_v/segment/graphql/v1, store apps through /_v/private/graphql/v1).
+const PUBLIC_GRAPHQL_ROUTE = '/_v/public/graphql/'
 
 const ALL_SET_COOKIES = [CHECKOUT_COOKIE, ASPXAUTH_COOKIE, OWNERSHIP_COOKIE]
 
@@ -398,6 +402,17 @@ export const queries: Record<string, Resolver> = {
       clients: { pvtCheckout },
       vtex: { segment, logger },
     } = ctx
+
+    const forwardedPath = ctx.request?.headers?.['x-forwarded-path']
+
+    if (
+      typeof forwardedPath === 'string' &&
+      forwardedPath.startsWith(PUBLIC_GRAPHQL_ROUTE)
+    ) {
+      throw new ForbiddenError(
+        'itemsWithSimulation is not available on the public GraphQL route'
+      )
+    }
 
     if (items?.length > MAX_ITEMS_WITH_SIMULATION) {
       throw new UserInputError(
