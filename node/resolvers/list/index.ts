@@ -11,7 +11,7 @@ import {
   Item,
   validateItems,
 } from './util'
-import { escapeWhereValue, observeOwner } from './owner'
+import { sanitizeWhereValue, observeOwner } from './owner'
 
 const getListItemsWithProductInfo = (items: Item[], catalog: Catalog) =>
   Promise.all(
@@ -147,7 +147,7 @@ export const queries = {
     const lists = (await masterdata.searchDocuments<any>(
       acronymList,
       ['id'],
-      `owner=${escapeWhereValue(owner)}`,
+      `owner=${sanitizeWhereValue(owner)}`,
       { page, pageSize }
     )) as any[]
 

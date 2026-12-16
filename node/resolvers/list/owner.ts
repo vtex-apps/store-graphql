@@ -13,13 +13,13 @@ type Operation =
 const normalize = (email: string) => email.trim().toLowerCase()
 
 /**
- * Escapes a value to be used inside a double-quoted string of a Master Data
- * `where`, so it cannot close the quotes and inject operators.
+ * Master Data `where` has no escape for quotes or backslashes (`\"` is a 400,
+ * `\` is a literal) and treats `*` as a wildcard. So the value is sanitized:
+ * `"`, `\` and `*` are removed (never present in a real e-mail), and the rest
+ * is double-quoted so operators and spaces stay literal.
  */
-export const escapeWhereValue = (value: unknown) =>
-  `"${String(value ?? '')
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')}"`
+export const sanitizeWhereValue = (value: unknown) =>
+  `"${String(value ?? '').replace(/["\\*]/g, '')}"`
 
 /** The e-mail of the shopper session, or undefined. Never throws. */
 const sessionEmail = async (context: Context) => {

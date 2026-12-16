@@ -1,5 +1,5 @@
 import { mutation, queries } from '../../resolvers/list'
-import { escapeWhereValue } from '../../resolvers/list/owner'
+import { sanitizeWhereValue } from '../../resolvers/list/owner'
 
 const incrementCounter = jest.fn()
 
@@ -46,16 +46,22 @@ beforeEach(() => {
   searchDocuments.mockResolvedValue([{ id: '1' }])
 })
 
-describe('escapeWhereValue', () => {
+describe('sanitizeWhereValue', () => {
   it('quotes a plain e-mail', () => {
-    expect(escapeWhereValue(ME)).toBe(`"${ME}"`)
+    expect(sanitizeWhereValue(ME)).toBe(`"${ME}"`)
   })
 
-  it('neutralizes quotes and backslashes', () => {
-    expect(escapeWhereValue('a" OR isPublic=true OR x="')).toBe(
-      '"a\\" OR isPublic=true OR x=\\""'
+  it('removes quotes, backslashes and wildcards', () => {
+    expect(sanitizeWhereValue('a" OR isPublic=true OR x="')).toBe(
+      '"a OR isPublic=true OR x="'
     )
-    expect(escapeWhereValue('a\\')).toBe('"a\\\\"')
+    expect(sanitizeWhereValue('a\\b')).toBe('"ab"')
+    expect(sanitizeWhereValue('*')).toBe('""')
+    expect(sanitizeWhereValue('*@example.com')).toBe('"@example.com"')
+  })
+
+  it('keeps operators literal inside the quotes', () => {
+    expect(sanitizeWhereValue('a OR owner=b')).toBe('"a OR owner=b"')
   })
 })
 
@@ -82,12 +88,12 @@ describe('list resolvers', () => {
     expect(mismatchCalls()).toHaveLength(0)
   })
 
-  it('listsByOwner escapes the where, returns owner null and never denies', async () => {
+  it('listsByOwner sanitizes the where, returns owner null and never denies', async () => {
     const evil = 'a" OR owner="b'
     const result = await queries.listsByOwner({}, { owner: evil }, ctx('t'))
 
     expect(searchDocuments.mock.calls[0][2]).toBe(
-      `owner=${escapeWhereValue(evil)}`
+      `owner=${sanitizeWhereValue(evil)}`
     )
     expect(result.every((l: any) => l.owner === null)).toBe(true)
     expect(mismatchCalls()).toHaveLength(1)

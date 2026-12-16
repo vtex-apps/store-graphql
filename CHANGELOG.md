@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
-- `listsByOwner` escapes the `owner` value (double-quoted, with `\` and `"` escaped) in the Master Data `where`, so operators cannot be injected; legitimate e-mails keep returning the same lists.
+- `listsByOwner` sanitizes the `owner` value in the Master Data `where` (Master Data has no quote escape): `"`, `\` and the `*` wildcard are removed and the rest is double-quoted, so operators cannot be injected and `owner: "*"` no longer lists every list; legitimate e-mails keep returning the same lists.
 
 ### Added
 
