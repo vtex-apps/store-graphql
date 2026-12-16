@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Deprecated
+
+- `list`, `listsByOwner`, `createList`, `updateList` and `deleteList` are deprecated in favor of `vtex.wish-list` (`wishlist-io`), along with `List.owner`, the `owner` argument of `listsByOwner` and `ListInput.owner` (described as deprecated; `graphql` 0.13 has no `@deprecated` for arguments). No schema signature changes and no call is denied.
+
+### Changed
+
+- **`List.owner` is now always `null`** in every list response (queries and mutations), because it is the shopper e-mail (PII). `owner` is still stored in Master Data when sent in the input. Consumers that compare `list.owner` with the e-mail (for example `vtex.wishlist`, which may hide a just-created list until Master Data indexes it) must stop relying on it.
+- `list` and `listsByOwner` are now `@cacheControl(scope: PRIVATE)`.
+
+### Fixed
+
+- `listsByOwner` escapes the `owner` value (double-quoted, with `\` and `"` escaped) in the Master Data `where`, so operators cannot be injected; legitimate e-mails keep returning the same lists.
+
+### Added
+
+- `list_owner_mismatch_total` counter (labels `operation`, `outcome`: `mismatch` or `anonymous`) and a warning log when the `owner` of a list operation does not match the shopper session e-mail. Observation only: it never denies a call and never logs or labels the e-mail.
+
 ## [2.179.0] - 2026-11-24
 
 ### Changed

@@ -11,6 +11,7 @@ import {
   Item,
   validateItems,
 } from './util'
+import { escapeWhereValue, observeOwner } from './owner'
 
 const getListItemsWithProductInfo = (items: Item[], catalog: Catalog) =>
   Promise.all(
@@ -107,16 +108,29 @@ const updateItems = async (items: Item[], masterdata: MasterData) => {
   return concat(itemsIdAdded, itemsIdUpdated)
 }
 
-export const queries = {
-  list: async (
-    _: any,
-    { id }: any,
-    { clients: { masterdataClient: masterdata, catalog } }: Context
-  ) => {
-    const list = await masterdata.getDocument<any>(acronymList, id, fields)
-    const items = await getListItems(list.items, catalog, masterdata)
+const loadList = async (
+  id: string,
+  { clients: { masterdataClient: masterdata, catalog } }: Context
+) => {
+  const list = await masterdata.getDocument<any>(acronymList, id, fields)
+  const items = await getListItems(list.items, catalog, masterdata)
 
-    return { id, ...list, items }
+  return { id, ...list, items }
+}
+
+// The owner is personal data: it is never returned.
+const readList = async (id: string, context: Context) => ({
+  ...(await loadList(id, context)),
+  owner: null,
+})
+
+export const queries = {
+  list: async (_: any, { id }: any, context: Context) => {
+    const list = await loadList(id, context)
+
+    await observeOwner(context, 'list', list.owner)
+
+    return { ...list, owner: null }
   },
 
   listsByOwner: async (
@@ -128,17 +142,16 @@ export const queries = {
       clients: { masterdataClient: masterdata },
     } = context
 
+    await observeOwner(context, 'listsByOwner', owner)
+
     const lists = (await masterdata.searchDocuments<any>(
       acronymList,
       ['id'],
-      `owner=${owner}`,
+      `owner=${escapeWhereValue(owner)}`,
       { page, pageSize }
     )) as any[]
 
-    const listsWithProducts = map(
-      (list) => queries.list(_, { id: list.id }, context),
-      lists
-    )
+    const listsWithProducts = map((list) => readList(list.id, context), lists)
 
     return Promise.all(listsWithProducts)
   },
@@ -154,6 +167,8 @@ export const mutation = {
       clients: { masterdataClient: masterdata },
     } = context
 
+    await observeOwner(context, 'createList', list?.owner)
+
     try {
       const itemsId = await addItems(items, context)
       const { DocumentId } = (await masterdata.createDocument(acronymList, {
@@ -161,22 +176,31 @@ export const mutation = {
         items: itemsId,
       })) as DocumentResponse
 
-      return queries.list(_, { id: DocumentId }, context)
+      return readList(DocumentId, context)
     } catch (error) {
       throw new UserInputError(`Cannot create list: ${error}`)
     }
   },
 
-  deleteList: async (
-    _: any,
-    { id }: any,
-    { clients: { masterdataClient: masterdata } }: Context
-  ) => {
-    const { items } = await masterdata.getDocument<any>(acronymList, id, fields)
+  deleteList: async (_: any, { id }: any, context: Context) => {
+    const {
+      clients: { masterdataClient: masterdata },
+    } = context
 
+    const { items, owner } = await masterdata.getDocument<any>(
+      acronymList,
+      id,
+      fields
+    )
+
+    await observeOwner(context, 'deleteList', owner)
     await deleteItems(items, masterdata)
 
-    return masterdata.deleteDocument(acronymList, id)
+    const result: any = await masterdata.deleteDocument(acronymList, id)
+
+    return result && typeof result === 'object'
+      ? { ...result, owner: null }
+      : result
   },
 
   /**
@@ -194,6 +218,14 @@ export const mutation = {
       clients: { masterdataClient: masterdata },
     } = context
 
+    await observeOwner(context, 'updateList', list?.owner)
+
+    const current = await masterdata
+      .getDocument<any>(acronymList, id, ['owner'])
+      .catch(() => undefined)
+
+    await observeOwner(context, 'updateList', current?.owner)
+
     try {
       const itemsUpdatedId = await updateItems(items, masterdata)
 
@@ -202,7 +234,7 @@ export const mutation = {
         items: itemsUpdatedId,
       } as any)
 
-      return queries.list(_, { id }, context)
+      return readList(id, context)
     } catch (error) {
       throw new UserInputError(`Cannot update the list: ${error}`)
     }
