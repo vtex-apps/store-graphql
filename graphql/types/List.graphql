@@ -8,8 +8,11 @@ type List {
     isPublic: Boolean
     """ Flag that indicates if the list is editable or not """
     isEditable: Boolean
-    """ List's owner """
+    """DEPRECATED"""
     owner: String
+      @deprecated(
+        reason: "The owner is personal data and is always null. Migrate to the vtex.wish-list app."
+      )
     """ Creation date """
     createdIn: String
     """ Update date """
@@ -39,7 +42,7 @@ input ListInput {
     isPublic: Boolean
     """ Flag that indicates if the list is editable or not """
     isEditable: Boolean
-    """ List's owner """
+    """ DEPRECATED. The owner is still stored but is no longer returned. """
     owner: String
     """ List items """
     items: [ListItemInput]

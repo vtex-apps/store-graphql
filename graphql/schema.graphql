@@ -572,6 +572,7 @@ type Query {
   getSession: Session @auth(scope: PUBLIC) @cacheControl(scope: PRIVATE)
 
   """
+  DEPRECATED. Migrate to the vtex.wish-list app.
   Get the Wish List informations by the received id
   """
   list(
@@ -579,14 +580,21 @@ type Query {
     The list document id
     """
     id: ID
-  ): List @auth(scope: PUBLIC)
+  ): List
+    @auth(scope: PUBLIC)
+    @cacheControl(scope: PRIVATE)
+    @deprecated(
+      reason: "Lists are deprecated and will be removed. Migrate to the vtex.wish-list app."
+    )
 
   """
+  DEPRECATED. Migrate to the vtex.wish-list app.
   Get all lists from the received owner
   """
   listsByOwner(
     """
-    The list's owner id
+    DEPRECATED. The list's owner id. The owner is no longer returned and will
+    be validated against the session in a future release.
     """
     owner: ID!
     """
@@ -597,7 +605,12 @@ type Query {
     The page size
     """
     pageSize: Int = 15
-  ): [List] @auth(scope: PUBLIC)
+  ): [List]
+    @auth(scope: PUBLIC)
+    @cacheControl(scope: PRIVATE)
+    @deprecated(
+      reason: "Lists are deprecated and will be removed. Migrate to the vtex.wish-list app."
+    )
 
   """
   Get logged in user's last order
@@ -1035,14 +1048,18 @@ type Mutation {
     @withAuthMetrics
 
   """
-  List
+  DEPRECATED. Migrate to the vtex.wish-list app.
   """
   createList(list: ListInput): List
     @auth(scope: PUBLIC)
     @cacheControl(scope: PRIVATE)
     @withAuthMetrics
+    @deprecated(
+      reason: "Lists are deprecated and will be removed. Migrate to the vtex.wish-list app."
+    )
   """
-   Update the list informations and its items.
+  DEPRECATED. Migrate to the vtex.wish-list app.
+  Update the list informations and its items.
   If the item given does not have the itemId, add it as a new item in the list.
   If the item given has got an itemId, but its quantity is 0, remove it from the list.
   Otherwise, update it.
@@ -1051,10 +1068,19 @@ type Mutation {
     @auth(scope: PUBLIC)
     @cacheControl(scope: PRIVATE)
     @withAuthMetrics
+    @deprecated(
+      reason: "Lists are deprecated and will be removed. Migrate to the vtex.wish-list app."
+    )
+  """
+  DEPRECATED. Migrate to the vtex.wish-list app.
+  """
   deleteList(id: ID!): List
     @auth(scope: PUBLIC)
     @cacheControl(scope: PRIVATE)
     @withAuthMetrics
+    @deprecated(
+      reason: "Lists are deprecated and will be removed. Migrate to the vtex.wish-list app."
+    )
 
   savePickupInSession(address: OrderFormAddressInput, name: String): Session
     @auth(scope: PUBLIC)
