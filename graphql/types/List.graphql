@@ -11,7 +11,7 @@ type List {
     """DEPRECATED"""
     owner: String
       @deprecated(
-        reason: "The owner is personal data and is always null. Use the vtex.wish-list app instead."
+        reason: "The owner is personal data and is always null. Migrate to the vtex.wish-list app."
       )
     """ Creation date """
     createdIn: String
