@@ -11,7 +11,7 @@ import {
   Item,
   validateItems,
 } from './util'
-import { sanitizeWhereValue, observeOwner } from './owner'
+import { observeOwner, ownerWhere, sanitizeOwner } from './owner'
 
 const getListItemsWithProductInfo = (items: Item[], catalog: Catalog) =>
   Promise.all(
@@ -128,7 +128,7 @@ export const queries = {
   list: async (_: any, { id }: any, context: Context) => {
     const list = await loadList(id, context)
 
-    await observeOwner(context, 'list', list.owner)
+    observeOwner(context, 'list', list.owner)
 
     return { ...list, owner: null }
   },
@@ -142,12 +142,17 @@ export const queries = {
       clients: { masterdataClient: masterdata },
     } = context
 
-    await observeOwner(context, 'listsByOwner', owner)
+    observeOwner(context, 'listsByOwner', owner)
+
+    const cleanOwner = sanitizeOwner(owner)
+
+    // Nothing to look up once quotes, backslashes and wildcards are removed.
+    if (!cleanOwner.trim()) return []
 
     const lists = (await masterdata.searchDocuments<any>(
       acronymList,
       ['id'],
-      `owner=${sanitizeWhereValue(owner)}`,
+      ownerWhere(cleanOwner),
       { page, pageSize }
     )) as any[]
 
@@ -167,7 +172,7 @@ export const mutation = {
       clients: { masterdataClient: masterdata },
     } = context
 
-    await observeOwner(context, 'createList', list?.owner)
+    observeOwner(context, 'createList', list?.owner)
 
     try {
       const itemsId = await addItems(items, context)
@@ -193,7 +198,7 @@ export const mutation = {
       fields
     )
 
-    await observeOwner(context, 'deleteList', owner)
+    observeOwner(context, 'deleteList', owner)
     await deleteItems(items, masterdata)
 
     const result: any = await masterdata.deleteDocument(acronymList, id)
@@ -218,16 +223,18 @@ export const mutation = {
       clients: { masterdataClient: masterdata },
     } = context
 
-    await observeOwner(context, 'updateList', list?.owner)
-
-    const current = await masterdata
-      .getDocument<any>(acronymList, id, ['owner'])
-      .catch(() => undefined)
-
-    await observeOwner(context, 'updateList', current?.owner)
-
     try {
-      const itemsUpdatedId = await updateItems(items, masterdata)
+      // Only the owner stored in the document is observed, so the metric
+      // counts once per call. The read runs in parallel with the items update.
+      const [itemsUpdatedId] = await Promise.all([
+        updateItems(items, masterdata),
+        masterdata
+          .getDocument<any>(acronymList, id, ['owner'])
+          .then((current) =>
+            observeOwner(context, 'updateList', current?.owner)
+          )
+          .catch(() => undefined),
+      ])
 
       await masterdata.updateDocument(acronymList, id, {
         ...list,

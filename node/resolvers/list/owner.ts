@@ -1,4 +1,5 @@
-import { User } from '../../clients/identity'
+import jwtDecode from 'jwt-decode'
+
 import { incrementCounter } from '../../utils/metrics'
 
 const COUNTER = 'list_owner_mismatch_total'
@@ -18,21 +19,25 @@ const normalize = (email: string) => email.trim().toLowerCase()
  * `"`, `\` and `*` are removed (never present in a real e-mail), and the rest
  * is double-quoted so operators and spaces stay literal.
  */
-export const sanitizeWhereValue = (value: unknown) =>
-  `"${String(value ?? '').replace(/["\\*]/g, '')}"`
+export const sanitizeOwner = (value: unknown) =>
+  String(value ?? '').replace(/["\\*]/g, '')
 
-/** The e-mail of the shopper session, or undefined. Never throws. */
-const sessionEmail = async (context: Context) => {
+export const ownerWhere = (owner: string) => `owner="${owner}"`
+
+/**
+ * The e-mail of the shopper session, read from the token claims without any
+ * HTTP call. The signature is not validated: this is observation only and the
+ * result never grants or denies anything. Never throws.
+ */
+const sessionEmail = (context: Context) => {
   const token = context.vtex.storeUserAuthToken
 
   if (!token) return undefined
 
   try {
-    const user = await context.clients.identity.getUserWithToken(token)
+    const sub = (jwtDecode(token) as any)?.sub
 
-    return user && 'user' in user && (user as User).user
-      ? (user as User).user
-      : undefined
+    return typeof sub === 'string' && sub ? sub : undefined
   } catch {
     return undefined
   }
@@ -42,7 +47,7 @@ const sessionEmail = async (context: Context) => {
  * Observation only: counts and logs when the owner differs from the session
  * e-mail. Never denies, never throws, never logs or labels the e-mail.
  */
-export const observeOwner = async (
+export const observeOwner = (
   context: Context,
   operation: Operation,
   owner: unknown
@@ -50,7 +55,7 @@ export const observeOwner = async (
   try {
     if (typeof owner !== 'string' || !owner) return
 
-    const email = await sessionEmail(context)
+    const email = sessionEmail(context)
     const outcome = !email
       ? 'anonymous'
       : normalize(owner) === normalize(email)
@@ -60,7 +65,7 @@ export const observeOwner = async (
     if (!outcome) return
 
     incrementCounter(COUNTER, { operation, outcome })
-    context.vtex.logger?.warn({
+    context.vtex.logger?.info({
       message: 'List owner does not match the session',
       operation,
       outcome,
