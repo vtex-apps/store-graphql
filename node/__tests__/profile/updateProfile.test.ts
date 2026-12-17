@@ -127,6 +127,64 @@ describe('updateProfile', () => {
       expect(sentExtraFields()).toBe('loyaltyId')
     })
 
+    it.each([
+      ['a null key', null],
+      ['an empty key', ''],
+      ['a whitespace-only key', '   '],
+    ])('drops an item with %s', async (_, key) => {
+      const { context, sentData, sentExtraFields } = setup()
+
+      await updateProfile(
+        context,
+        { email: 'a@b.com' } as any,
+        [{ key, value: 'x' }] as any
+      )
+
+      expect(Object.values(sentData())).not.toContain('x')
+      expect(sentExtraFields()).toBeUndefined()
+    })
+
+    it('still works when customFields is an empty list', async () => {
+      const { context, sentData, sentExtraFields } = setup()
+
+      await updateProfile(
+        context,
+        { email: 'a@b.com', firstName: 'Jane' } as any,
+        []
+      )
+
+      expect(sentData().firstName).toBe('Jane')
+      expect(sentExtraFields()).toBeUndefined()
+    })
+
+    it('blocks a reserved key with spaces and mixed case inside a comma-separated key', async () => {
+      const { context, sentData, sentExtraFields, warn } = setup()
+
+      await updateProfile(context, { email: 'a@b.com' } as any, [
+        { key: 'custom, EMAIL ,other', value: 'attacker@evil.com' },
+      ])
+
+      expect(JSON.stringify(sentData())).not.toContain('attacker@evil.com')
+      expect(sentExtraFields()).toBeUndefined()
+      expect(warn).toHaveBeenCalledWith(
+        expect.objectContaining({ blockedKeys: ['email'], blockedCount: 1 })
+      )
+    })
+
+    it('matches reserved names exactly, not as substrings', async () => {
+      const { context, sentData, sentExtraFields, warn } = setup()
+
+      await updateProfile(context, { email: 'a@b.com' } as any, [
+        { key: 'secondaryEmail', value: 'other@store.com' },
+        { key: 'userIdExternal', value: '42' },
+      ])
+
+      expect(sentData().secondaryEmail).toBe('other@store.com')
+      expect(sentData().userIdExternal).toBe('42')
+      expect(sentExtraFields()).toBe('secondaryEmail,userIdExternal')
+      expect(warn).not.toHaveBeenCalled()
+    })
+
     it('does not break the Profile.customFields field when every key was blocked', async () => {
       const { context } = setup()
 

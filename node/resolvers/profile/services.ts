@@ -289,7 +289,7 @@ function mapCustomFieldsToObjNStr(
   let blockedCount = 0
 
   const allowedFields = customFields.filter((field): field is CustomField => {
-    if (!field || typeof field.key !== 'string') {
+    if (!field || typeof field.key !== 'string' || !field.key.trim()) {
       return false
     }
 
