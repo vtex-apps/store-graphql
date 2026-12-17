@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Security
+
+- `updateProfile` no longer accepts reserved keys (`email`, `userId`, `id`, `__proto__`, `constructor`, `prototype`) inside `customFields`, which was a way around the removal of `profile.email`. They are ignored (case-insensitive, also inside comma-separated keys) and a warning with only the normalized reserved names and a count is logged.
+
+### Fixed
+
+- `Profile.customFields` no longer fails with "Expected Iterable" when `customFields` resolves to an empty string.
+
 ## [2.179.0] - 2026-11-24
 
 ### Changed
