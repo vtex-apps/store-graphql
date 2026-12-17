@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Deprecated
 
-- `list`, `listsByOwner`, `createList`, `updateList` and `deleteList` are deprecated in favor of `vtex.wish-list` (`wishlist-io`), along with `List.owner`, the `owner` argument of `listsByOwner` and `ListInput.owner` (described as deprecated; `graphql` 0.13 has no `@deprecated` for arguments). No schema signature changes and no call is denied.
+- `list`, `listsByOwner`, `createList`, `updateList` and `deleteList` are deprecated in favor of `vtex.wish-list`, along with `List.owner`, the `owner` argument of `listsByOwner` and `ListInput.owner` (described as deprecated; `graphql` 0.13 has no `@deprecated` for arguments). No schema signature changes and no call is denied.
 
 ### Changed
 
