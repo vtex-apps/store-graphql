@@ -26,20 +26,26 @@ export const ownerWhere = (owner: string) => `owner="${owner}"`
 
 /**
  * The e-mail of the shopper session, read from the token claims without any
- * HTTP call. The signature is not validated: this is observation only and the
- * result never grants or denies anything. Never throws.
+ * HTTP call. The signature is NOT validated, so the value can be forged: it is
+ * only good for observation metrics and must never be used to allow or deny
+ * access (the owner validation must validate the identity with VTEX ID).
+ * Never throws.
+ *
+ * - `none`: there is no shopper token (anonymous visitor);
+ * - `unreadable`: there is a token but no e-mail could be read from it;
+ * - otherwise the e-mail.
  */
-const sessionEmail = (context: Context) => {
+const sessionEmail = (context: Context): 'none' | 'unreadable' | string => {
   const token = context.vtex.storeUserAuthToken
 
-  if (!token) return undefined
+  if (!token) return 'none'
 
   try {
     const sub = (jwtDecode(token) as any)?.sub
 
-    return typeof sub === 'string' && sub ? sub : undefined
+    return typeof sub === 'string' && sub.includes('@') ? sub : 'unreadable'
   } catch {
-    return undefined
+    return 'unreadable'
   }
 }
 
@@ -56,11 +62,14 @@ export const observeOwner = (
     if (typeof owner !== 'string' || !owner) return
 
     const email = sessionEmail(context)
-    const outcome = !email
-      ? 'anonymous'
-      : normalize(owner) === normalize(email)
-      ? undefined
-      : 'mismatch'
+    const outcome =
+      email === 'none'
+        ? 'anonymous'
+        : email === 'unreadable'
+        ? 'unreadable'
+        : normalize(owner) === normalize(email)
+        ? undefined
+        : 'mismatch'
 
     if (!outcome) return
 

@@ -23,6 +23,9 @@ const b64 = (o: Record<string, unknown>) =>
 const tokenFor = (email: string) =>
   `${b64({ alg: 'none' })}.${b64({ sub: email })}.sig`
 
+const tokenWithoutEmail = () =>
+  `${b64({ alg: 'none' })}.${b64({ sub: 'user-id-123' })}.sig`
+
 const ctx = (store?: string) =>
   ({
     clients: {
@@ -145,13 +148,18 @@ describe('list resolvers', () => {
     })
   })
 
-  it('a malformed token never breaks the call', async () => {
-    expect(await queries.list({}, { id: '1' }, ctx('not-a-jwt'))).toMatchObject(
-      {
+  it.each(['not-a-jwt', tokenWithoutEmail()])(
+    'an unreadable token is counted as unreadable and never breaks the call',
+    async (token) => {
+      expect(await queries.list({}, { id: '1' }, ctx(token))).toMatchObject({
         owner: null,
-      }
-    )
-  })
+      })
+      expect(mismatchCalls()[0][2]).toEqual({
+        operation: 'list',
+        outcome: 'unreadable',
+      })
+    }
+  )
 
   it('createList still stores the owner but answers null', async () => {
     const result = await mutation.createList(

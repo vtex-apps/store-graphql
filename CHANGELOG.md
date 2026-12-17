@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Added
 
-- `list_owner_mismatch_total` counter (labels `operation`, `outcome`: `mismatch` or `anonymous`) and an info log when the `owner` of a list operation does not match the shopper session e-mail. The e-mail is read from the session token claims (no VTEX ID call, signature not validated) and, for `updateList`, only the owner stored in the document is observed. Observation only: it never denies a call and never logs or labels the e-mail.
+- `list_owner_mismatch_total` counter (labels `operation`, `outcome`: `mismatch`, `anonymous` or `unreadable`) and an info log when the `owner` of a list operation does not match the shopper session e-mail. The e-mail is read from the session token claims (no VTEX ID call, signature not validated) and, for `updateList`, only the owner stored in the document is observed. Observation only: it never denies a call and never logs or labels the e-mail.
 
 ## [2.179.0] - 2026-11-24
 
