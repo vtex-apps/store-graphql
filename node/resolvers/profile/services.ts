@@ -64,6 +64,7 @@ export function getAddresses(context: Context, currentUserProfile?: Profile) {
       const residentialAddresses = addresses.filter(
         (address: { addressType: string }) => address.addressType !== 'pickup'
       )
+
       return residentialAddresses
     })
 }
@@ -83,6 +84,7 @@ export async function getPayments(context: Context) {
   if (isPaymentDataEmpty) {
     return null
   }
+
   const addresses = await getAddresses(context)
 
   const paymentData = PIIEnabled
@@ -104,14 +106,22 @@ export async function getPayments(context: Context) {
 export async function updateProfile(
   context: Context,
   profile: Profile,
-  customFields: CustomField[] | undefined
+  customFields: Array<CustomField | null> | undefined
 ) {
   const {
     clients,
     vtex: { currentProfile },
   } = context
 
-  const extraFields = customFields && mapCustomFieldsToObjNStr(customFields)
+  const extraFields =
+    customFields &&
+    mapCustomFieldsToObjNStr(customFields, ({ keys, count }) =>
+      context.vtex.logger?.warn({
+        message: 'updateProfile: reserved customFields keys were ignored',
+        blockedKeys: keys,
+        blockedCount: count,
+      })
+    )
 
   // Remove email field from profile to prevent sending it in the payload
   const { email, ...profileWithoutEmail } = profile
@@ -193,14 +203,15 @@ export function updateAddress(
 }
 
 export function pickCustomFieldsFromData(customFields: string, data: any) {
-  return (
-    customFields &&
-    compose(
-      values,
-      mapObjIndexed((value, key) => ({ key, value })),
-      pick(split(',', customFields)) as any
-    )(data)
-  )
+  if (!customFields) {
+    return []
+  }
+
+  return compose(
+    values,
+    mapObjIndexed((value, key) => ({ key, value })),
+    pick(split(',', customFields)) as any
+  )(data)
 }
 
 export async function saveAddress(
@@ -241,20 +252,77 @@ export async function saveAddress(
 
 // Aux
 
-function mapCustomFieldsToObjNStr(customFields: CustomField[] = []) {
-  let customFieldsStr = ''
-  const customFieldsObj = customFields.reduce((acc: any, currentValue, i) => {
-    customFieldsStr +=
-      i < customFields.length - 1 ? `${currentValue.key},` : currentValue.key
+// Keys that a shopper must never be able to write through `customFields`.
+// `email` is rectified only by administrative users (see PR #683) and the
+// others identify the profile or pollute the object prototype.
+const BLOCKED_CUSTOM_FIELD_KEYS = new Set([
+  'email',
+  'userid',
+  'id',
+  '__proto__',
+  'constructor',
+  'prototype',
+])
 
-    acc[currentValue.key] = currentValue.value
+// Case-insensitive, ignores surrounding spaces and also checks each part of a
+// comma-separated key, since the keys are later joined into the `extraFields`
+// comma-separated query param sent to the Profile System.
+// Returns the normalized reserved names found in the key (never the raw key).
+function findReservedKeyParts(key: string) {
+  return key
+    .split(',')
+    .map((part) => part.trim().toLowerCase())
+    .filter((part) => BLOCKED_CUSTOM_FIELD_KEYS.has(part))
+}
+
+interface BlockedCustomFields {
+  // normalized reserved names only, deduplicated: never client-controlled text
+  keys: string[]
+  count: number
+}
+
+function mapCustomFieldsToObjNStr(
+  customFields: Array<CustomField | null> = [],
+  onBlocked?: (blocked: BlockedCustomFields) => void
+) {
+  const blockedKeys = new Set<string>()
+  let blockedCount = 0
+
+  const allowedFields = customFields.filter((field): field is CustomField => {
+    if (!field || typeof field.key !== 'string') {
+      return false
+    }
+
+    const reservedParts = findReservedKeyParts(field.key)
+
+    if (reservedParts.length > 0) {
+      reservedParts.forEach((part) => blockedKeys.add(part))
+      blockedCount++
+
+      return false
+    }
+
+    return true
+  })
+
+  if (blockedCount > 0) {
+    onBlocked?.({ keys: Array.from(blockedKeys), count: blockedCount })
+  }
+
+  const customFieldsObj = allowedFields.reduce((acc: any, { key, value }) => {
+    acc[key] = value
 
     return acc
   }, {})
 
   return {
     customFieldsObj,
-    customFieldsStr,
+    // undefined (not '') when nothing is left, so the Profile System does not
+    // receive an empty `extraFields` and `Profile.customFields` is not resolved
+    // from an empty string, which is not a valid GraphQL list.
+    customFieldsStr: allowedFields.length
+      ? allowedFields.map(({ key }) => key).join(',')
+      : undefined,
   }
 }
 
